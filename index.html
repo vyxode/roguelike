@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roguelike · Panel del equipo</title>
+<meta name="description" content="Quién hace qué, qué está pendiente y qué está hecho en el roguelike del equipo. Entra con tu nombre, sin cuentas.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roguelike · Equipo">
+<meta property="og:title" content="Roguelike · Panel del equipo">
+<meta property="og:description" content="Quién hace qué, qué está pendiente y qué está hecho. Entra con tu nombre, sin cuentas.">
+<meta property="og:url" content="https://vyxode.github.io/roguelike/">
+<meta property="og:image" content="https://vyxode.github.io/roguelike/portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d8b25a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0f0d12;--panel:#17141c;--panel2:#1f1b26;--borde:#2e2836;--texto:#ece6f2;--suave:#a79fb3;--oro:#d8b25a;--rojo:#d2464f;--verde:#3fbf7f;--azul:#5b8def;--ambar:#e6a23c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#2a1620 0,transparent 60%),var(--fondo);color:var(--texto);font:14px/1.45 Inter,system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,.titulo-sec{font-family:Cinzel,Georgia,serif;letter-spacing:.02em}
+.envoltura{max-width:1400px;margin:0 auto;padding:16px}
+.cab{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-bottom:16px}
+.cab h1{margin:0;font-size:22px;color:var(--oro)}
+.cab h1 span{color:var(--texto);font-weight:600}
+.cab p{margin:2px 0 0;color:var(--suave)}
+.marca{flex:1 1 280px}
+.fases{display:flex;gap:10px;flex-wrap:wrap}
+.fase-mini{min-width:120px}
+.fase-mini b{font-size:12px;color:var(--suave);font-weight:500}
+.barra{height:6px;border-radius:9px;background:var(--borde);overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--oro),#f1d48b)}
+.yo{display:flex;align-items:center;gap:8px;color:var(--suave)}
+.yo-chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--c);border-radius:20px;padding:4px 12px 4px 4px;color:var(--texto)}
+.yo-chip .avatar{width:26px;height:26px;font-size:11px}
+.p-apodo{font-size:11.5px;color:var(--suave)}
+.sesion-caja{background:var(--panel2);border-radius:12px;padding:14px;display:grid;gap:10px;margin-top:12px}
+.sesion-caja h3{margin:0;font-size:14px;color:var(--oro)}
+.sesion-caja label{display:grid;gap:4px;font-size:12px;color:var(--suave)}
+select,input[type=search],input[type=text],input[type=password],textarea{background:var(--panel2);border:1px solid var(--borde);border-radius:8px;padding:7px 10px}
+textarea{width:100%;resize:vertical;min-height:70px}
+.titulo-sec{font-size:15px;color:var(--oro);margin:18px 0 10px;display:flex;align-items:center;gap:10px}
+.titulo-sec small{font:500 12px Inter,sans-serif;color:var(--suave)}
+/* equipo */
+.equipo{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.persona{min-width:0;background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:12px;text-align:left;position:relative;overflow:hidden;transition:.15s}
+.persona:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+.persona:hover{border-color:var(--c)}
+.persona.activa{outline:2px solid var(--c);background:var(--panel2)}
+.p-cab{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--c);color:#111;flex:none}
+.p-nombre{font-weight:700}
+.p-rol{font-size:12px;color:var(--c)}
+.p-encargo{font-size:12px;color:var(--suave);margin:8px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.p-cifras{display:flex;gap:6px;font-size:12px;flex-wrap:wrap}
+.p-cifras span{background:var(--panel2);border-radius:6px;padding:2px 6px}
+.p-ahora{font-size:12px;margin-top:8px;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-ahora em{color:var(--suave);font-style:normal}
+/* revisión */
+.revision{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:4px 14px 14px}
+.revision summary{cursor:pointer;list-style:none}
+.revision summary::-webkit-details-marker{display:none}
+.rev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.rev-caja{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.rev-caja h3{margin:0 0 8px;font-size:13px}
+.rev-caja ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:220px;overflow:auto}
+.rev-caja li{font-size:12.5px;cursor:pointer}
+.rev-caja li:hover{color:var(--oro)}
+.rev-caja .vacio{color:var(--suave);cursor:default}
+.cuando{color:var(--suave)}
+.btn{background:var(--panel2);border:1px solid var(--borde);border-radius:8px;padding:7px 12px}
+.btn:hover{border-color:var(--oro)}
+.btn.primario{background:var(--oro);border-color:var(--oro);color:#1b1408;font-weight:600}
+.btn.on{background:var(--oro);color:#1b1408;border-color:var(--oro)}
+/* filtros y tablero */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{background:none;border:1px solid var(--borde);border-radius:20px;padding:5px 12px;color:var(--suave)}
+.tabs button.on{border-color:var(--oro);color:var(--oro)}
+.filtros input[type=search]{flex:1 1 200px}
+.tablero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.columna{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:10px;min-height:120px}
+.columna.sobre{border-color:var(--oro)}
+.col-cab{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 10px;font-weight:700}
+.col-cab span{color:var(--suave);font-weight:500}
+.lista-t{display:grid;gap:8px}
+.tarjeta{background:var(--panel2);border:1px solid var(--borde);border-left:4px solid var(--c);border-radius:10px;padding:9px 10px;cursor:pointer;transition:.12s}
+.tarjeta:hover{transform:translateY(-1px);border-color:var(--c)}
+.tarjeta.bloq{opacity:.62}
+.t-cab{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--suave)}
+.tarjeta h4{margin:4px 0 6px;font-size:13.5px;font-weight:600}
+.t-pie{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px}
+.chip{border-radius:20px;padding:1px 8px;background:var(--fondo);border:1px solid var(--borde);white-space:nowrap}
+.chip.p{border-color:var(--c);color:var(--c)}
+.prio-Alta{color:#ff8a8f}.prio-Media{color:var(--ambar)}.prio-Baja{color:var(--suave)}
+.lista{color:var(--verde);border-color:#245b3f}
+.espera{color:var(--ambar);border-color:#5b4522;white-space:normal}
+.mas{width:100%;margin-top:6px}
+.subcab{font-size:12px;color:var(--suave);margin:12px 4px 6px;display:flex;justify-content:space-between}
+.tabs-estado{display:none}
+/* detalle */
+.velo{position:fixed;inset:0;background:#0009;z-index:9}
+.detalle{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--borde);z-index:10;overflow:auto;padding:18px 20px 40px;box-shadow:-20px 0 60px #0008}
+.d-cab{display:flex;justify-content:space-between;align-items:center;color:var(--suave)}
+.detalle h2{margin:6px 0 12px;font-size:19px;color:var(--texto)}
+.estados{display:flex;gap:6px;margin-bottom:14px}
+.estados button{flex:1;padding:9px;border-radius:9px;border:1px solid var(--borde);background:var(--panel2)}
+.estados button.on{background:var(--oro);color:#1b1408;border-color:var(--oro);font-weight:700}
+.d-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:12px}
+.d-grid label{display:grid;gap:4px;font-size:12px;color:var(--suave)}
+.d-sec{margin-top:14px}
+.d-sec h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--oro)}
+.d-sec p{margin:0;white-space:pre-wrap}
+.deps{display:flex;gap:6px;flex-wrap:wrap}
+.deps button{text-align:left;background:var(--panel2);border:1px solid var(--borde);border-radius:20px;padding:2px 10px;font-size:12px}
+.deps .hecha{color:var(--verde)}
+.historial{font-size:12px;color:var(--suave);display:grid;gap:4px}
+.aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--oro);border-radius:10px;padding:10px 16px;z-index:20;opacity:0;pointer-events:none;transition:.2s}
+.aviso.ver{opacity:1}
+.form-nueva{display:grid;gap:10px}
+.form-nueva .d-grid{margin:0}
+.carga{color:var(--suave);padding:40px;text-align:center}
+@media (max-width:760px){
+  .envoltura{padding:10px}
+  .equipo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .persona{flex:0 0 72%;scroll-snap-align:start}
+  .p-encargo{display:none}
+  .tablero{grid-template-columns:minmax(0,1fr)}
+  .columna:not(.movil){display:none}
+  .tabs-estado{display:flex;margin-bottom:8px}
+  .tabs-estado button{flex:1}
+  .d-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header class="cab">
+    <div class="marca">
+      <h1>Roguelike <span>· Panel del equipo</span></h1>
+      <p id="resumen">Cargando…</p>
+    </div>
+    <div class="fases" id="fases"></div>
+    <div class="yo" id="sesion"></div>
+  </header>
+
+  <div class="titulo-sec">Equipo <small>Pulsa en una persona para ver solo sus tareas</small></div>
+  <section class="equipo" id="equipo"></section>
+
+  <div class="titulo-sec">Revisión del backlog <small id="ultimaRev"></small></div>
+  <details class="revision" id="revision"><summary></summary><div class="rev-grid" id="revGrid"></div></details>
+
+  <div class="filtros">
+    <div class="tabs" id="tabsFase"></div>
+    <input type="search" id="buscar" placeholder="Buscar por título, ID o persona…">
+    <button class="btn" id="btnMio">Solo lo mío</button>
+    <button class="btn primario" id="btnNueva">+ Nueva tarea</button>
+  </div>
+  <div class="tabs tabs-estado" id="tabsEstado"></div>
+  <main class="tablero" id="tablero"><div class="carga">Cargando tareas…</div></main>
+</div>
+
+<div class="velo" id="velo" hidden></div>
+<aside class="detalle" id="detalle" hidden></aside>
+<div class="aviso" id="aviso"></div>
+
+<script>
+const ESTADOS = ['Pendiente', 'En curso', 'Hecho'];
+const FASES = ['Preproducción', 'Producción', 'Cierre', 'Continua'];
+const PRIOS = ['Alta', 'Media', 'Baja'];
+const AREAS = ['Organización', 'Documentación', 'Diseño de juego', 'Niveles y enemigos', 'Narrativa', 'Arte', 'Sonido', 'Pruebas'];
+const S = { tareas: [], roles: [], historial: [], usuarios: [], yo: '', apodo: '', ahora: Date.now(), fase: 'Preproducción', persona: '', mio: false, texto: '',
+  movil: 'Pendiente', abierta: '', editando: false, verHechas: false, verEsperan: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const leer = k => { try { return localStorage.getItem('panel.' + k) || ''; } catch (e) { return ''; } };
+const guardar = (k, v) => { try { localStorage.setItem('panel.' + k, v); } catch (e) {} };
+// Dentro de Apps Script usa google.script.run. En GitHub Pages llama a la API con fetch, sin cookies de Google,
+// para que funcione aunque el navegador tenga varias cuentas de Google abiertas.
+const URL_API = 'https://script.google.com/macros/s/AKfycbyeeQrrV_kcEUbDCRBoJum3iNyTyoRdvY9MNgZYmRWGXOSLaXG7YExLtc9sotyLjrQO/exec';
+const api = (fn, ...a) => window.google && google.script
+  ? new Promise((ok, mal) => google.script.run.withSuccessHandler(ok).withFailureHandler(mal)[fn](...a))
+  : fetch(URL_API, { method: 'POST', body: JSON.stringify({ fn, args: a }) })
+    .then(r => r.json(), () => { throw new Error('sin conexión con el panel'); })
+    .then(r => { if (r.error) throw new Error(r.error); return r.valor; });
+S.token = leer('token');
+
+// --- utilidades de datos ---
+const porId = () => Object.fromEntries(S.tareas.map(t => [t.id, t]));
+const rol = p => S.roles.find(r => r.persona === p);
+const color = p => { const c = (rol(p) || {}).color || ''; return /^#[0-9a-f]{6}$/i.test(c) ? c : '#9aa3b2'; };
+const iniciales = p => (p || '?').slice(0, 2).toUpperCase();
+const apodo = p => ((S.usuarios.find(u => u.persona === p) || {}).apodo || '');
+const ordenPrio = t => PRIOS.indexOf(t.prioridad) < 0 ? 3 : PRIOS.indexOf(t.prioridad);
+function deps(t, mapa) {
+  return String(t.depende || '').split(/[,\s]+/).filter(Boolean).flatMap(x =>
+    mapa[x] ? [mapa[x]] : /^[A-Z]{2,3}$/.test(x) ? S.tareas.filter(o => o.id.startsWith(x + '-') && o.fase === t.fase) : []);
+}
+function estadoDeps(t, mapa) {
+  const pend = deps(t, mapa).filter(d => d.estado !== 'Hecho');
+  return { pend, bloqueada: t.estado !== 'Hecho' && pend.length > 0, lista: t.estado === 'Pendiente' && !pend.length };
+}
+function hace(ms) {
+  if (!ms) return '';
+  const m = Math.round((S.ahora - ms) / 60000);
+  if (m < 1) return 'ahora mismo';
+  if (m < 60) return `hace ${m} min`;
+  if (m < 1440) return `hace ${Math.round(m / 60)} h`;
+  const d = Math.round(m / 1440);
+  return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+function aviso(txt) { const a = $('aviso'); a.textContent = txt; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), 2600); }
+function siguiente(p, mapa) {
+  return S.tareas.filter(t => t.responsable === p && estadoDeps(t, mapa).lista)
+    .sort((a, b) => (a.fase === S.fase ? 0 : 1) - (b.fase === S.fase ? 0 : 1) || ordenPrio(a) - ordenPrio(b) || a.id.localeCompare(b.id))[0];
+}
+
+// --- pintar ---
+function pintar() {
+  const mapa = porId();
+  pintarCabecera(); pintarEquipo(mapa); pintarRevision(mapa); pintarFiltros(); pintarTablero(mapa);
+  if (S.abierta && !S.editando) abrir(S.abierta, true);
+}
+
+function pintarCabecera() {
+  const hechas = S.tareas.filter(t => t.estado === 'Hecho').length, curso = S.tareas.filter(t => t.estado === 'En curso').length;
+  $('resumen').textContent = `${hechas} de ${S.tareas.length} tareas hechas · ${curso} en curso · actualizado ${hace(S.ahora) || 'ahora'}`;
+  $('fases').innerHTML = FASES.map(f => {
+    const ts = S.tareas.filter(t => t.fase === f), h = ts.filter(t => t.estado === 'Hecho').length, pct = ts.length ? Math.round(h * 100 / ts.length) : 0;
+    return `<div class="fase-mini"><b>${esc(f)} · ${pct}%</b><div class="barra"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+  $('sesion').innerHTML = S.yo
+    ? `<span class="yo-chip" style="--c:${color(S.yo)}"><span class="avatar" style="--c:${color(S.yo)}">${esc(iniciales(S.yo))}</span><b>${esc(S.apodo)}</b><span class="cuando">${esc(S.yo)}</span></span><button class="btn" id="salir" title="Salir solo en este dispositivo">Salir</button>`
+    : '<button class="btn primario" id="btnEntrar">Entrar o registrarse</button>';
+}
+
+function pintarEquipo(mapa) {
+  $('equipo').innerHTML = S.roles.map(r => {
+    const ts = S.tareas.filter(t => t.responsable === r.persona), n = e => ts.filter(t => t.estado === e).length;
+    const pct = ts.length ? Math.round(n('Hecho') * 100 / ts.length) : 0;
+    const ahora = ts.find(t => t.estado === 'En curso'), sig = !ahora && siguiente(r.persona, mapa);
+    const linea = ahora ? `<em>Ahora:</em> ${esc(ahora.id)} · ${esc(ahora.titulo)}` : sig ? `<em>Siguiente:</em> ${esc(sig.id)} · ${esc(sig.titulo)}` : '<em>Sin tareas pendientes</em>';
+    return `<button class="persona ${S.persona === r.persona ? 'activa' : ''}" style="--c:${color(r.persona)}" data-persona="${esc(r.persona)}" title="${esc(r.encargo)}&#10;Apoya en: ${esc(r.apoya)}">
+      <div class="p-cab"><div class="avatar">${esc(iniciales(r.persona))}</div><div><div class="p-nombre">${esc(r.persona)}${apodo(r.persona) ? ` <span class="p-apodo">@${esc(apodo(r.persona))}</span>` : ''}</div><div class="p-rol">${esc(r.rol)}</div></div></div>
+      <div class="p-encargo">${esc(r.encargo)}</div>
+      <div class="p-cifras"><span>${n('En curso')} en curso</span><span>${n('Pendiente')} pendientes</span><span>${n('Hecho')}/${ts.length} hechas</span></div>
+      <div class="barra"><i style="width:${pct}%;background:${color(r.persona)}"></i></div>
+      <div class="p-ahora">${linea}</div></button>`;
+  }).join('');
+}
+
+function pintarRevision(mapa) {
+  const ultima = +leer('revisado') || 0, nuevos = S.historial.filter(h => +h.fecha > ultima).reverse();
+  $('ultimaRev').textContent = ultima ? `Tu última revisión: ${hace(ultima)} · ${nuevos.length} cambios desde entonces` : 'Aún no has marcado ninguna revisión en este dispositivo';
+  const sum = $('revision').querySelector('summary');
+  sum.innerHTML = `<div class="filtros" style="margin:10px 0"><b>${nuevos.length ? `${nuevos.length} ${nuevos.length === 1 ? 'cambio nuevo' : 'cambios nuevos'}` : 'Todo revisado'}</b><span class="cuando">Pulsa para ${$('revision').open ? 'ocultar' : 'ver'} el resumen</span><button class="btn" id="btnRevisado" style="margin-left:auto">Marcar como revisado</button></div>`;
+  const fase = S.tareas.filter(t => t.fase === S.fase || t.fase === 'Continua');
+  const atascadas = S.tareas.filter(t => t.estado === 'En curso' && t.actualizado && S.ahora - t.actualizado > 7 * 864e5);
+  const bloqEnCurso = S.tareas.filter(t => t.estado === 'En curso' && estadoDeps(t, mapa).bloqueada);
+  const altas = fase.filter(t => t.prioridad === 'Alta' && estadoDeps(t, mapa).lista);
+  const libres = S.roles.filter(r => !S.tareas.some(t => t.responsable === r.persona && t.estado === 'En curso') && siguiente(r.persona, mapa));
+  const item = (t, extra) => `<li data-abrir="${esc(t.id)}"><b>${esc(t.id)}</b> · ${esc(t.titulo)} <span class="cuando">${extra || ''}</span></li>`;
+  const caja = (titulo, items, vacio) => `<div class="rev-caja"><h3>${titulo}</h3><ul>${items.length ? items.join('') : `<li class="vacio">${vacio}</li>`}</ul></div>`;
+  $('revGrid').innerHTML =
+    caja('🕑 Cambios desde tu última revisión', nuevos.slice(0, 40).map(h => `<li data-abrir="${esc(h.id)}"><span class="cuando">${esc(hace(+h.fecha))}</span> · <b style="color:${color(h.quien)}">${esc(h.quien)}</b> · ${esc(h.id)} · ${esc(h.cambio)}</li>`), 'Nada nuevo') +
+    caja('⚠️ Necesitan atención', [
+      ...bloqEnCurso.map(t => item(t, `en curso, pero espera a ${estadoDeps(t, mapa).pend.map(d => d.id).join(', ')}`)),
+      ...atascadas.map(t => item(t, `en curso sin cambios ${hace(t.actualizado)}`)),
+    ], 'Nada bloqueado ni atascado') +
+    caja(`🔥 Prioridad alta lista para empezar (${altas.length})`, altas.map(t => item(t, t.responsable)), 'No hay ninguna') +
+    caja('🙋 Personas sin nada en curso', libres.map(r => { const s = siguiente(r.persona, mapa); return `<li data-abrir="${esc(s.id)}"><b style="color:${color(r.persona)}">${esc(r.persona)}</b> podría empezar ${esc(s.id)} · ${esc(s.titulo)}</li>`; }), 'Todo el mundo tiene algo en curso');
+}
+
+function pintarFiltros() {
+  $('tabsFase').innerHTML = [...FASES, 'Todas'].map(f => `<button data-fase="${f}" class="${S.fase === f ? 'on' : ''}">${f}</button>`).join('');
+  $('tabsEstado').innerHTML = ESTADOS.map(e => `<button class="btn ${S.movil === e ? 'on' : ''}" data-movil="${e}">${e}</button>`).join('');
+  $('btnMio').classList.toggle('on', S.mio);
+}
+
+function visibles() {
+  const q = S.texto.toLowerCase();
+  return S.tareas.filter(t => (S.fase === 'Todas' || t.fase === S.fase) &&
+    (!S.persona || t.responsable === S.persona) && (!S.mio || t.responsable === S.yo) &&
+    (!q || [t.id, t.titulo, t.responsable, t.area, t.descripcion].join(' ').toLowerCase().includes(q)));
+}
+
+function pintarTablero(mapa) {
+  const ts = visibles();
+  $('tablero').innerHTML = ESTADOS.map(e => {
+    let col = ts.filter(t => t.estado === e).map(t => ({ t, d: estadoDeps(t, mapa) }))
+      .sort((a, b) => a.d.bloqueada - b.d.bloqueada || ordenPrio(a.t) - ordenPrio(b.t) || a.t.id.localeCompare(b.t.id));
+    const total = col.length, corta = e === 'Hecho' && !S.verHechas && total > 6;
+    if (corta) col = col.slice(0, 6);
+    const html = xs => xs.map(({ t, d }) => tarjeta(t, d)).join('');
+    let cuerpo = html(col) || '<div class="cuando" style="padding:8px">Nada por aquí</div>';
+    if (e === 'Pendiente' && col.length) {  // primero lo que se puede empezar ya; lo que espera, plegado
+      const listas = col.filter(x => !x.d.bloqueada), esperan = col.filter(x => x.d.bloqueada);
+      cuerpo = `<div class="subcab"><span>✓ Listas para empezar</span><span>${listas.length}</span></div>${html(listas) || '<div class="cuando" style="padding:8px">Ninguna</div>'}` +
+        (esperan.length ? `<div class="subcab"><span>⏳ Esperan a otra tarea</span><span>${esperan.length}</span></div>` +
+          (S.verEsperan || S.texto ? html(esperan) : `<button class="btn mas" id="verEsperan">Ver las ${esperan.length} que esperan</button>`) : '');
+    }
+    return `<section class="columna ${S.movil === e ? 'movil' : ''}" data-estado="${e}">
+      <div class="col-cab">${e} <span>${total}</span></div>
+      <div class="lista-t">${cuerpo}</div>
+      ${corta ? `<button class="btn mas" id="verHechas">Ver las ${total} hechas</button>` : ''}</section>`;
+  }).join('');
+}
+
+function tarjeta(t, d) {
+  const espera = d.pend.length > 3 ? `${d.pend.length} tareas` : d.pend.map(x => x.id).join(', ');
+  const marca = t.estado === 'Hecho' ? '' : d.bloqueada ? `<span class="chip espera">⏳ Espera a ${esc(espera)}</span>` : t.estado === 'Pendiente' ? '<span class="chip lista">✓ Lista</span>' : '';
+  return `<article class="tarjeta ${d.bloqueada ? 'bloq' : ''}" draggable="true" data-id="${esc(t.id)}" style="--c:${color(t.responsable)}">
+    <div class="t-cab"><span>${esc(t.id)} · ${esc(t.area)}</span><b class="prio-${esc(t.prioridad)}">${esc(t.prioridad)}</b></div>
+    <h4>${esc(t.titulo)}</h4>
+    <div class="t-pie"><span class="chip p">${esc(t.responsable || 'Sin responsable')}</span>${marca}</div></article>`;
+}
+
+// --- detalle de una tarea ---
+function abrir(id, refresco) {
+  const mapa = porId(), t = mapa[id];
+  if (!t) return cerrar();
+  S.abierta = id; S.editando = false;
+  const d = estadoDeps(t, mapa), necesitan = S.tareas.filter(o => deps(o, mapa).includes(t));
+  const sel = (campo, opciones) => `<select data-campo="${campo}">${opciones.map(o => `<option ${o === t[campo] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const chips = ts => ts.length ? `<div class="deps">${ts.map(o => `<button data-abrir="${esc(o.id)}" class="${o.estado === 'Hecho' ? 'hecha' : ''}">${o.estado === 'Hecho' ? '✓' : '○'} ${esc(o.id)} · ${esc(o.titulo)}</button>`).join('')}</div>` : '<p class="cuando">Ninguna</p>';
+  const hist = S.historial.filter(h => h.id === id).slice(-8).reverse();
+  $('detalle').innerHTML = `
+    <div class="d-cab"><span>${esc(t.id)} · ${esc(t.area)} · ${esc(t.fase)}</span><button class="btn" id="cerrar">Cerrar ✕</button></div>
+    <h2>${esc(t.titulo)}</h2>
+    <div class="estados">${ESTADOS.map(e => `<button data-estado="${e}" class="${t.estado === e ? 'on' : ''}">${e}</button>`).join('')}</div>
+    ${d.bloqueada ? `<p class="chip espera" style="display:inline-block;margin:0 0 10px">⏳ Antes hay que terminar: ${esc(d.pend.map(x => x.id).join(', '))}</p>` : ''}
+    <div class="d-grid">
+      <label>Responsable ${sel('responsable', ['', ...S.roles.map(r => r.persona), 'Todos'])}</label>
+      <label>Prioridad ${sel('prioridad', PRIOS)}</label>
+      <label>Fase ${sel('fase', FASES)}</label>
+      <label>Apoyo <input type="text" data-campo="apoyo" value="${esc(t.apoyo)}"></label>
+    </div>
+    <div class="d-sec"><h3>Qué hay que hacer</h3><p>${esc(t.descripcion) || '<span class="cuando">Sin descripción</span>'}</p></div>
+    <div class="d-sec"><h3>Está hecha cuando</h3><p>${esc(t.hecho) || '<span class="cuando">Sin definir</span>'}</p></div>
+    <div class="d-sec"><h3>Entregable</h3><p>${esc(t.entregable) || '—'}</p></div>
+    <div class="d-sec"><h3>Depende de</h3>${chips(deps(t, mapa))}</div>
+    <div class="d-sec"><h3>La necesitan</h3>${chips(necesitan)}</div>
+    <div class="d-sec"><h3>Notas del equipo</h3><textarea id="notas" placeholder="Enlaces, dudas, avances…">${esc(t.notas)}</textarea>
+      <button class="btn" id="guardarNotas" style="margin-top:6px">Guardar notas</button></div>
+    <div class="d-sec"><button class="btn" id="editar">✎ Editar título y textos</button></div>
+    <div class="d-sec"><h3>Historial</h3><div class="historial">${hist.map(h => `<div>${esc(hace(+h.fecha))} · <b style="color:${color(h.quien)}">${esc(h.quien)}</b> · ${esc(h.cambio)}</div>`).join('') || 'Sin cambios todavía'}</div></div>`;
+  $('detalle').hidden = $('velo').hidden = false;
+  if (!refresco) $('detalle').scrollTop = 0;
+}
+
+function editarTextos() {
+  const t = porId()[S.abierta];
+  S.editando = true;
+  const campo = (k, nombre, area) => `<label class="d-sec" style="display:grid;gap:4px"><h3>${nombre}</h3>${area ? `<textarea data-texto="${k}">${esc(t[k])}</textarea>` : `<input type="text" data-texto="${k}" value="${esc(t[k])}">`}</label>`;
+  $('detalle').innerHTML = `<div class="d-cab"><span>Editando ${esc(t.id)}</span><button class="btn" id="cancelar">Cancelar</button></div>
+    ${campo('titulo', 'Título')}${campo('descripcion', 'Qué hay que hacer', 1)}${campo('hecho', 'Está hecha cuando', 1)}${campo('entregable', 'Entregable')}${campo('depende', 'Depende de (IDs separados por comas)')}
+    <button class="btn primario" id="guardarTextos" style="margin-top:14px">Guardar cambios</button>`;
+}
+
+function formNueva() {
+  S.abierta = ''; S.editando = true;
+  const opts = (k, ls, v) => `<select data-nueva="${k}">${ls.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  $('detalle').innerHTML = `<div class="d-cab"><span>Nueva tarea</span><button class="btn" id="cancelar">Cancelar</button></div>
+    <div class="form-nueva">
+      <h2>Nueva tarea</h2>
+      <input type="text" data-nueva="titulo" placeholder="Título corto y claro">
+      <div class="d-grid">
+        <label>Área ${opts('area', AREAS)}</label>
+        <label>Responsable ${opts('responsable', S.roles.map(r => r.persona), S.yo)}</label>
+        <label>Prioridad ${opts('prioridad', PRIOS, 'Media')}</label>
+        <label>Fase ${opts('fase', FASES, S.fase === 'Todas' ? 'Preproducción' : S.fase)}</label>
+      </div>
+      <textarea data-nueva="descripcion" placeholder="Qué hay que hacer y para qué"></textarea>
+      <textarea data-nueva="hecho" placeholder="Está hecha cuando…"></textarea>
+      <input type="text" data-nueva="entregable" placeholder="Entregable (qué queda al terminar y dónde)">
+      <input type="text" data-nueva="depende" placeholder="Depende de (IDs separados por comas)">
+      <button class="btn primario" id="crear">Crear tarea</button>
+    </div>`;
+  $('detalle').hidden = $('velo').hidden = false;
+}
+
+function cerrar() { S.abierta = ''; S.editando = false; $('detalle').hidden = $('velo').hidden = true; }
+
+// --- registro y entrada: el nombre queda asignado para siempre; el PIN sirve para entrar desde otro dispositivo ---
+function formSesion() {
+  S.abierta = ''; S.editando = true;
+  const libres = S.roles.map(r => r.persona).filter(p => p !== 'Claude' && !apodo(p));
+  const opts = ps => ps.map(p => `<option value="${esc(p)}">${esc(p)}${apodo(p) ? ' · @' + esc(apodo(p)) : ''}</option>`).join('');
+  $('detalle').innerHTML = `<div class="d-cab"><span>Tu cuenta del panel</span><button class="btn" id="cerrar">Cerrar ✕</button></div>
+    <h2>Entra con tu nombre</h2>
+    <p class="cuando">Tu nombre queda asignado para siempre: nadie más podrá usarlo y tus cambios saldrán firmados con tu apodo. No hace falta ninguna cuenta.</p>
+    ${libres.length ? `<div class="sesion-caja"><h3>Es mi primera vez</h3>
+      <label>Quién eres <select id="regPersona">${opts(libres)}</select></label>
+      <label>Tu apodo <input type="text" id="regApodo" maxlength="24" placeholder="Cómo quieres que te vean"></label>
+      <label>Elige un PIN (4 a 8 números) <input type="password" id="regPin" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+      <label>Repite el PIN <input type="password" id="regPin2" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+      <button class="btn primario" id="registrar">Registrarme</button></div>` : ''}
+    ${S.usuarios.length ? `<div class="sesion-caja"><h3>Ya me registré (otro móvil u ordenador)</h3>
+      <label>Quién eres <select id="entPersona">${opts(S.usuarios.map(u => u.persona))}</select></label>
+      <label>Tu PIN <input type="password" id="entPin" inputmode="numeric" maxlength="8" autocomplete="current-password"></label>
+      <button class="btn primario" id="entrar">Entrar</button></div>` : ''}
+    <p class="cuando" style="margin-top:12px">¿Olvidaste el PIN? Pide a Fran que borre tu fila en la pestaña «Usuarios» de la hoja y vuelve a registrarte.</p>`;
+  $('detalle').hidden = $('velo').hidden = false;
+}
+
+function dentro(r) {
+  S.token = r.token; S.yo = r.persona; S.apodo = r.apodo; guardar('token', r.token);
+  if (S.yo === 'Aarón') $('revision').open = true;
+  cerrar(); aviso(`Hola, ${r.apodo}`); recargar();
+}
+
+// --- cambios ---
+function quienSoy() {
+  if (S.yo) return true;
+  formSesion();
+  aviso('Entra con tu nombre para hacer cambios');
+  return false;
+}
+
+function cambiar(id, campos) {
+  if (!quienSoy()) return;
+  const t = porId()[id], antes = Object.assign({}, t);
+  Object.assign(t, campos, { actualizado: Date.now(), por: S.yo });
+  pintar();
+  api('cambiar', id, campos, S.token).then(nueva => { Object.assign(t, nueva); recargar(); })
+    .catch(e => { Object.assign(t, antes); pintar(); aviso('No se pudo guardar: ' + e.message); });
+}
+
+function recargar() {
+  return api('datos', S.token).then(d => {
+    if (S.token && !d.yo) { S.token = ''; guardar('token', ''); }  // token caducado o usuario borrado de la hoja
+    Object.assign(S, d, { yo: d.yo ? d.yo.persona : '', apodo: d.yo ? d.yo.apodo : '' });
+    if (!S.editando) pintar(); else pintarCabecera();
+    if (!S.yo && !leer('visto')) { guardar('visto', '1'); formSesion(); }
+  })
+    .catch(e => aviso('No se pudieron cargar los datos: ' + e.message));
+}
+
+// --- eventos ---
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-persona],[data-fase],[data-movil],[data-abrir],[data-estado],.tarjeta,button');
+  if (!el) return;
+  if (el.id === 'btnRevisado') { e.preventDefault(); guardar('revisado', String(S.ahora)); pintar(); aviso('Revisión marcada'); return; }
+  if (el.dataset.persona != null) { S.persona = S.persona === el.dataset.persona ? '' : el.dataset.persona; pintar(); return; }
+  if (el.dataset.fase) { S.fase = el.dataset.fase; pintar(); return; }
+  if (el.dataset.movil) { S.movil = el.dataset.movil; pintar(); return; }
+  if (el.dataset.abrir) { abrir(el.dataset.abrir); return; }
+  if (el.classList.contains('tarjeta')) { abrir(el.dataset.id); return; }
+  if (el.dataset.estado && el.closest('#detalle')) { cambiar(S.abierta, { estado: el.dataset.estado }); return; }
+  switch (el.id) {
+    case 'cerrar': cerrar(); break;
+    case 'cancelar': S.editando = false; S.abierta ? abrir(S.abierta) : cerrar(); break;
+    case 'btnMio': if (quienSoy()) { S.mio = !S.mio; pintar(); } break;
+    case 'btnNueva': if (quienSoy()) formNueva(); break;
+    case 'verHechas': S.verHechas = true; pintar(); break;
+    case 'verEsperan': S.verEsperan = true; pintar(); break;
+    case 'btnEntrar': formSesion(); break;
+    case 'salir': S.token = S.yo = S.apodo = ''; S.mio = false; guardar('token', ''); pintar(); aviso('Has salido en este dispositivo'); break;
+    case 'registrar': {
+      const pin = $('regPin').value;
+      if (pin !== $('regPin2').value) { aviso('Los dos PIN no coinciden'); break; }
+      el.disabled = true;
+      api('registrar', $('regPersona').value, $('regApodo').value, pin).then(dentro).catch(err => { el.disabled = false; aviso(err.message); });
+      break;
+    }
+    case 'entrar':
+      el.disabled = true;
+      api('entrar', $('entPersona').value, $('entPin').value).then(dentro).catch(err => { el.disabled = false; aviso(err.message); });
+      break;
+    case 'editar': editarTextos(); break;
+    case 'guardarNotas': cambiar(S.abierta, { notas: $('notas').value }); aviso('Notas guardadas'); break;
+    case 'guardarTextos': {
+      const campos = {};
+      document.querySelectorAll('[data-texto]').forEach(x => { campos[x.dataset.texto] = x.value; });
+      if (!campos.titulo.trim()) { aviso('El título no puede quedar vacío'); break; }
+      S.editando = false; cambiar(S.abierta, campos); abrir(S.abierta); break;
+    }
+    case 'crear': {
+      const t = {};
+      document.querySelectorAll('[data-nueva]').forEach(x => { t[x.dataset.nueva] = x.value; });
+      if (!t.titulo.trim()) { aviso('Pon un título'); break; }
+      el.disabled = true;
+      api('nueva', t, S.token).then(n => { S.tareas.push(n); S.editando = false; S.fase = n.fase; pintar(); abrir(n.id); aviso(`Creada ${n.id}`); recargar(); })
+        .catch(err => { el.disabled = false; aviso('No se pudo crear: ' + err.message); });
+      break;
+    }
+  }
+});
+document.addEventListener('change', e => {
+  const c = e.target.dataset.campo;
+  if (c && S.abierta) cambiar(S.abierta, { [c]: e.target.value });
+});
+$('velo').addEventListener('click', cerrar);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+$('buscar').addEventListener('input', e => { S.texto = e.target.value; pintarTablero(porId()); });
+$('revision').addEventListener('toggle', () => pintarRevision(porId()));
+// arrastrar tarjetas entre columnas
+document.addEventListener('dragstart', e => { const t = e.target.closest('.tarjeta'); if (t) e.dataTransfer.setData('text/plain', t.dataset.id); });
+document.addEventListener('dragover', e => { const c = e.target.closest('.columna'); if (c) { e.preventDefault(); c.classList.add('sobre'); } });
+document.addEventListener('dragleave', e => { const c = e.target.closest('.columna'); if (c) c.classList.remove('sobre'); });
+document.addEventListener('drop', e => {
+  const c = e.target.closest('.columna'), id = e.dataTransfer.getData('text/plain');
+  if (!c || !id) return;
+  e.preventDefault(); c.classList.remove('sobre');
+  if (porId()[id].estado !== c.dataset.estado) cambiar(id, { estado: c.dataset.estado });
+});
+
+recargar().then(() => { if (S.yo === 'Aarón') { $('revision').open = true; pintarRevision(porId()); } });
+setInterval(() => { if (document.visibilityState === 'visible') recargar(); }, 20000);
+</script>
+</body>
+</html>
